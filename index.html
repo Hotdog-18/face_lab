@@ -30,52 +30,53 @@
 </head>
 <body>
 <main>
-  <h1>🔐 顔認証ラボ</h1>
-  <section>
+  <div style="text-align:right"><button id="lang"></button></div>
+  <h1 data-en="🔐 Face Recognition Lab">🔐 顔認証ラボ</h1>
+  <section data-en="Face images and numbers are processed only on this device. Nothing is saved or sent. Registrations disappear when you close the page. Register a face only if that person agrees.">
     顔の写真や数値はこの端末の中だけで処理して、保存も送信もしません。ページを閉じると登録は消えます。登録は本人がOKした場合だけにしてください。
   </section>
-  <button id="start">カメラを起動</button>
+  <button id="start" data-en="Start camera">カメラを起動</button>
   <div id="status">ボタンを押してください</div>
   <div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="overlay"></canvas></div>
   <div id="lock">🔒 ロック中</div>
 
   <section>
-    <b>① 顔を登録</b><br>
-    <input type="text" id="name" placeholder="ニックネーム" maxlength="12">
-    <button id="register" disabled>登録する</button>
-    <button id="clear">全員消す</button>
+    <b data-en="① Register a face">① 顔を登録</b><br>
+    <input type="text" id="name" placeholder="ニックネーム" data-en-placeholder="Nickname" maxlength="12">
+    <button id="register" disabled data-en="Register">登録する</button>
+    <button id="clear" data-en="Delete all">全員消す</button>
     <div id="people">登録：なし</div>
   </section>
 
   <section>
-    <b>② どうしてそうなった？</b>
+    <b data-en="② Why this result?">② どうしてそうなった？</b>
     <p id="why">顔を登録すると、ここに理由が出ます。</p>
-    <div>顔どうしの距離（左ほど似ている／黄色の線がOKの境目）</div>
+    <div data-en="Distance between faces (left = more similar, yellow line = OK limit)">顔どうしの距離（左ほど似ている／黄色の線がOKの境目）</div>
     <div id="bar"><div id="fill"></div><div id="line"></div></div>
-    <label>境目：<span id="thValue"></span><input type="range" id="th" min="0.3" max="0.7" step="0.01" value="0.5"></label>
-    <small>境目を小さくすると厳しく（本人でもNGになりやすい）、大きくすると甘く（他人でもOKになりやすい）なります。</small>
+    <label><span data-en="Limit: ">境目：</span><span id="thValue"></span><input type="range" id="th" min="0.3" max="0.7" step="0.01" value="0.5"></label>
+    <small data-en="A smaller limit is stricter (even the right person may be rejected). A larger limit is looser (a different person may be accepted).">境目を小さくすると厳しく（本人でもNGになりやすい）、大きくすると甘く（他人でもOKになりやすい）なります。</small>
   </section>
 
   <section>
-    <b>③ 学習させる</b>
-    <p>カメラに顔を映したまま、本当は誰かを選んで「覚える」を押してね（本人がOKした場合だけ）。</p>
+    <b data-en="③ Teach it">③ 学習させる</b>
+    <p data-en="While the face is on camera, choose who it really is and press Learn (only with that person's OK).">カメラに顔を映したまま、本当は誰かを選んで「覚える」を押してね（本人がOKした場合だけ）。</p>
     <select id="answer"></select>
-    <button id="learn" disabled>覚える</button>
+    <button id="learn" disabled data-en="Learn">覚える</button>
     <div id="learned"></div>
-    <small>AIそのものを作り直すのではなく、見比べるお手本の数字を増やす学習です。</small>
+    <small data-en="This does not rebuild the AI. It adds more example numbers to compare against.">AIそのものを作り直すのではなく、見比べるお手本の数字を増やす学習です。</small>
   </section>
 
   <section>
-    <b>④ しくみ</b>
+    <b data-en="④ How it works">④ しくみ</b>
     <ol>
-      <li>AIがカメラ映像から「顔のある場所」を見つける</li>
-      <li>目・鼻・口・輪郭の68個の点（映像の点）を見つけて、顔の位置や向きをそろえる</li>
-      <li>別のAIが顔の画像を128個の数字に変える</li>
-      <li>登録した数字との「距離」を計算して、境目より小さければ本人と判定</li>
+      <li data-en="The AI finds where the face is in the camera image">AIがカメラ映像から「顔のある場所」を見つける</li>
+      <li data-en="It finds 68 points on the eyes, nose, mouth and outline to align the face">目・鼻・口・輪郭の68個の点（映像の点）を見つけて、顔の位置や向きをそろえる</li>
+      <li data-en="Another AI turns the face image into 128 numbers">別のAIが顔の画像を128個の数字に変える</li>
+      <li data-en="It calculates the distance to the registered numbers; below the limit means a match">登録した数字との「距離」を計算して、境目より小さければ本人と判定</li>
     </ol>
-    <div>今の顔の128個の数字（青はプラス、赤はマイナス）</div>
+    <div data-en="The 128 numbers of the current face (blue = plus, red = minus)">今の顔の128個の数字（青はプラス、赤はマイナス）</div>
     <div id="nums"></div>
-    <small>1つ1つの数字が「目の大きさ」などを表すわけではありません。AIが学習して決めた特徴です。</small>
+    <small data-en="A single number does not mean something like eye size. These are features the AI learned by itself.">1つ1つの数字が「目の大きさ」などを表すわけではありません。AIが学習して決めた特徴です。</small>
   </section>
 </main>
 
@@ -91,6 +92,12 @@ let current = null;   // 今映っている1人の顔の数字
 const MAX_SAMPLES = 20;
 let last = '', streak = 0;
 
+let lang = 'ja';
+try { if (localStorage.getItem('lang') === 'en') lang = 'en'; } catch (e) {}
+const T = (ja, en) => lang === 'en' ? en : ja;
+const messages = {};
+function say(id, text) { messages[id] = text; $(id).textContent = text(); }
+
 const cells = Array.from({length:128}, () => $('nums').appendChild(document.createElement('i')));
 
 function showThreshold() {
@@ -102,25 +109,26 @@ $('th').oninput = showThreshold;
 showThreshold();
 
 function showPeople() {
-  $('people').textContent = '登録：' + (people.map(p => `${p.name}（お手本${p.samples.length}個）`).join('、') || 'なし');
+  $('people').textContent = T('登録：', 'Registered: ') + (people.map(p =>
+    T(`${p.name}（お手本${p.samples.length}個）`, `${p.name} (${p.samples.length} examples)`)).join(T('、', ', ')) || T('なし', 'none'));
   const selected = $('answer').value;
   $('answer').replaceChildren(
-    ...people.map(p => new Option(p.name + ' さん', p.name)),
-    new Option('登録してない人', ''));
+    ...people.map(p => new Option(T(p.name + ' さん', p.name), p.name)),
+    new Option(T('登録してない人', 'Not registered'), ''));
   if (people.some(p => p.name === selected)) $('answer').value = selected;
   $('learn').disabled = !people.length;
 }
 
 function setLock(state, text) {
   $('lock').className = state;
-  $('lock').textContent = text;
+  say('lock', text);
 }
 
 function reset(message) {
   current = null;
   last = ''; streak = 0;
-  setLock('', '🔒 ロック中');
-  $('why').textContent = message;
+  setLock('', () => T('🔒 ロック中', '🔒 Locked'));
+  say('why', message);
   $('fill').style.width = '0';
   cells.forEach(c => c.style.background = 'transparent');
 }
@@ -128,7 +136,7 @@ function reset(message) {
 $('start').onclick = async () => {
   $('start').disabled = true;
   try {
-    $('status').textContent = 'AIを読み込み中…（少し待ってね）';
+    say('status', () => T('AIを読み込み中…（少し待ってね）', 'Loading the AI… (please wait)'));
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL),
       faceapi.nets.faceLandmark68Net.loadFromUri(MODEL),
@@ -136,33 +144,33 @@ $('start').onclick = async () => {
     ]);
     $('video').srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
     await $('video').play();
-    $('status').textContent = '準備OK！';
+    say('status', () => T('準備OK！', 'Ready!'));
     $('register').disabled = false;
     loop();
   } catch (e) {
-    $('status').textContent = '起動できませんでした：' + e.message;
+    say('status', () => T('起動できませんでした：', 'Could not start: ') + e.message);
     $('start').disabled = false;
   }
 };
 
 $('register').onclick = () => {
   const name = $('name').value.trim();
-  if (!name) { $('status').textContent = 'ニックネームを入れてね'; return; }
+  if (!name) { say('status', () => T('ニックネームを入れてね', 'Enter a nickname')); return; }
   pending = {name, samples:[]};
   $('register').disabled = true;
-  $('status').textContent = '1人だけでカメラを見てね…';
+  say('status', () => T('1人だけでカメラを見てね…', 'One person only, look at the camera…'));
 };
 
 $('clear').onclick = () => {
   people = []; pending = null; strangers = [];
-  $('learned').textContent = '';
+  say('learned', () => '');
   $('register').disabled = !$('video').srcObject;
   showPeople();
-  reset('登録を全部消しました。');
+  reset(() => T('登録を全部消しました。', 'All registrations deleted.'));
 };
 
 $('learn').onclick = () => {
-  if (!current || pending) { $('learned').textContent = '顔を1人だけ映してから押してね。'; return; }
+  if (!current || pending) { say('learned', () => T('顔を1人だけ映してから押してね。', 'Show exactly one face, then press the button.')); return; }
   const name = $('answer').value;
   const person = people.find(p => p.name === name);
   const list = person ? person.samples : strangers;
@@ -170,13 +178,34 @@ $('learn').onclick = () => {
   list.push(current);
   // 多くなりすぎたら古いお手本から消す（最初の登録分は残す）
   if (list.length > MAX_SAMPLES) list.splice(person ? SAMPLES : 0, 1);
-  $('learned').textContent = person
-    ? `${name} さんのお手本を追加しました。この顔との距離：${before.toFixed(2)} → 0.00`
-    : '「登録してない人」の顔として覚えました。';
+  say('learned', () => person
+    ? T(`${name} さんのお手本を追加しました。この顔との距離：${before.toFixed(2)} → 0.00`,
+        `Added an example for ${name}. Distance to this face: ${before.toFixed(2)} → 0.00`)
+    : T('「登録してない人」の顔として覚えました。', 'Learned this as a face that is not registered.'));
   last = ''; streak = 0;
   showPeople();
 };
-showPeople();
+
+// 固定の文章の日本語を覚えておく
+const fixed = [...document.querySelectorAll('[data-en]')].map(el => [el, el.textContent]);
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = T('顔認証ラボ', 'Face Recognition Lab');
+  $('lang').textContent = T('English', '日本語');
+  fixed.forEach(([el, ja]) => el.textContent = T(ja, el.dataset.en));
+  $('name').placeholder = T('ニックネーム', $('name').dataset.enPlaceholder);
+  Object.keys(messages).forEach(id => $(id).textContent = messages[id]());
+  showPeople();
+}
+$('lang').onclick = () => {
+  lang = T('en', 'ja');
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang();
+};
+say('status', () => T('ボタンを押してください', 'Press the button'));
+say('lock', () => T('🔒 ロック中', '🔒 Locked'));
+say('why', () => T('顔を登録すると、ここに理由が出ます。', 'Register a face and the reason will appear here.'));
+applyLang();
 
 async function loop() {
   try {
@@ -192,12 +221,14 @@ async function loop() {
     faceapi.draw.drawFaceLandmarks(canvas, resized);
 
     if (faces.length !== 1) {
-      reset(faces.length ? '顔が2つ以上あるので判定を止めています。1人ずつにしてね。' : '顔が見つかりません。正面を向いて、明るい場所で試してね。');
+      reset(() => faces.length
+        ? T('顔が2つ以上あるので判定を止めています。1人ずつにしてね。', 'More than one face, so checking is paused. One person at a time.')
+        : T('顔が見つかりません。正面を向いて、明るい場所で試してね。', 'No face found. Face the camera in a bright place.'));
     } else {
       handle(faces[0].descriptor);
     }
   } catch (e) {
-    $('status').textContent = 'エラー：' + e.message;
+    say('status', () => T('エラー：', 'Error: ') + e.message);
   }
   setTimeout(loop, 250);
 }
@@ -211,10 +242,12 @@ function handle(d) {
 
   if (pending) {
     pending.samples.push(d);
-    $('status').textContent = `登録中… ${pending.samples.length}/${SAMPLES}`;
+    const count = pending.samples.length;
+    say('status', () => T('登録中…', 'Registering…') + ` ${count}/${SAMPLES}`);
     if (pending.samples.length >= SAMPLES) {
       people = people.filter(p => p.name !== pending.name).concat(pending);
-      $('status').textContent = pending.name + ' を登録しました';
+      const done = pending.name;
+      say('status', () => T(`${done} を登録しました`, `Registered ${done}`));
       pending = null;
       $('register').disabled = false;
       $('name').value = '';
@@ -223,7 +256,7 @@ function handle(d) {
     return;
   }
 
-  if (!people.length) { $('why').textContent = 'まだ誰も登録されていません。'; return; }
+  if (!people.length) { say('why', () => T('まだ誰も登録されていません。', 'No one is registered yet.')); return; }
 
   const ranked = people.map(p => ({
     name: p.name,
@@ -238,29 +271,28 @@ function handle(d) {
 
   $('fill').style.width = Math.min(best.dist, 1) * 100 + '%';
   const dist = best.dist.toFixed(2), line = t.toFixed(2), gap = Math.abs(t - best.dist).toFixed(2);
-  let why;
-  if (ok) {
-    why = `✅ 認証した理由\n` +
-      `・今の顔と「${best.name}」の登録データの距離は ${dist}\n` +
-      `・境目の ${line} より ${gap} 小さい（＝十分似ている）\n` +
-      (ranked[1] ? `・登録した人の中で一番近い（2番目は「${ranked[1].name}」で ${ranked[1].dist.toFixed(2)}）\n` : '') +
-      (t - best.dist < 0.05 ? '※ただし境目ギリギリです。' : '');
-  } else if (best.dist < t) {
-    why = `⛔ 拒否した理由\n` +
-      `・「${best.name}」との距離は ${dist} で境目より小さい\n` +
-      `・でも「登録してない人」として覚えた顔のほうが近い（距離 ${strangerDist.toFixed(2)}）`;
-  } else {
-    why = `⛔ 拒否した理由\n` +
-      `・一番近い「${best.name}」でも距離は ${dist}\n` +
-      `・境目の ${line} 以上（超え幅 ${gap}）なので、同じ人とは言えない\n` +
-      `考えられる原因（推測）：登録していない人／顔の向きや表情が登録の時と違う／暗い・逆光・ぼやけ／マスクやメガネ`;
-  }
-  $('why').textContent = why;
+  say('why', () => {
+    if (ok) return T('✅ 認証した理由\n', '✅ Why it was accepted\n') +
+      T(`・今の顔と「${best.name}」の登録データの距離は ${dist}\n`, `・Distance between this face and ${best.name}: ${dist}\n`) +
+      T(`・境目の ${line} より ${gap} 小さい（＝十分似ている）\n`, `・${gap} below the limit of ${line} (similar enough)\n`) +
+      (ranked[1] ? T(`・登録した人の中で一番近い（2番目は「${ranked[1].name}」で ${ranked[1].dist.toFixed(2)}）\n`,
+                     `・Closest of all registered people (next: ${ranked[1].name}, ${ranked[1].dist.toFixed(2)})\n`) : '') +
+      (t - best.dist < 0.05 ? T('※ただし境目ギリギリです。', 'Note: this is very close to the limit.') : '');
+    if (best.dist < t) return T('⛔ 拒否した理由\n', '⛔ Why it was rejected\n') +
+      T(`・「${best.name}」との距離は ${dist} で境目より小さい\n`, `・Distance to ${best.name} is ${dist}, below the limit\n`) +
+      T(`・でも「登録してない人」として覚えた顔のほうが近い（距離 ${strangerDist.toFixed(2)}）`,
+        `・But a face learned as not registered is closer (distance ${strangerDist.toFixed(2)})`);
+    return T('⛔ 拒否した理由\n', '⛔ Why it was rejected\n') +
+      T(`・一番近い「${best.name}」でも距離は ${dist}\n`, `・Even the closest person, ${best.name}, is at distance ${dist}\n`) +
+      T(`・境目の ${line} 以上（超え幅 ${gap}）なので、同じ人とは言えない\n`, `・That is not below the limit of ${line} (over by ${gap}), so it is not a match\n`) +
+      T('考えられる原因（推測）：登録していない人／顔の向きや表情が登録の時と違う／暗い・逆光・ぼやけ／マスクやメガネ',
+        'Possible causes (a guess): not registered / different angle or expression / dark, backlit or blurry / mask or glasses');
+  });
 
   // 3回連続で同じ結果になったら確定（一瞬の誤判定を防ぐ）
-  if (streak < 3) setLock('', '🔍 確認中…');
-  else if (ok) setLock('ok', `🔓 認証OK！ ようこそ ${best.name} さん`);
-  else setLock('ng', '⛔ 認証NG');
+  if (streak < 3) setLock('', () => T('🔍 確認中…', '🔍 Checking…'));
+  else if (ok) setLock('ok', () => T(`🔓 認証OK！ ようこそ ${best.name} さん`, `🔓 Access granted! Welcome, ${best.name}`));
+  else setLock('ng', () => T('⛔ 認証NG', '⛔ Access denied'));
 }
 </script>
 </body>
