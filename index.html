@@ -16,6 +16,7 @@
   #lock.ng { background:#b91c1c; }
   section { background:#1e293b; border-radius:12px; padding:12px 16px; margin:12px 0; }
   button, input[type=text] { font-size:1rem; padding:10px 14px; border-radius:8px; border:0; margin:4px 4px 4px 0; }
+  select { font-size:1rem; padding:10px; border-radius:8px; margin-right:4px; }
   button { background:#38bdf8; color:#0f172a; font-weight:bold; }
   button:disabled { opacity:.4; }
   #why { white-space:pre-line; }
@@ -56,7 +57,16 @@
   </section>
 
   <section>
-    <b>③ しくみ</b>
+    <b>③ 学習させる</b>
+    <p>カメラに顔を映したまま、本当は誰かを選んで「覚える」を押してね（本人がOKした場合だけ）。</p>
+    <select id="answer"></select>
+    <button id="learn" disabled>覚える</button>
+    <div id="learned"></div>
+    <small>AIそのものを作り直すのではなく、見比べるお手本の数字を増やす学習です。</small>
+  </section>
+
+  <section>
+    <b>④ しくみ</b>
     <ol>
       <li>AIがカメラ映像から「顔のある場所」を見つける</li>
       <li>目・鼻・口・輪郭の68個の点（映像の点）を見つけて、顔の位置や向きをそろえる</li>
@@ -76,6 +86,9 @@ const MODEL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
 const SAMPLES = 5;
 let people = [];      // {name, samples:[128個の数字]}
 let pending = null;   // 登録中の人
+let strangers = [];   // 「登録してない人」として覚えた顔の数字
+let current = null;   // 今映っている1人の顔の数字
+const MAX_SAMPLES = 20;
 let last = '', streak = 0;
 
 const cells = Array.from({length:128}, () => $('nums').appendChild(document.createElement('i')));
@@ -89,7 +102,13 @@ $('th').oninput = showThreshold;
 showThreshold();
 
 function showPeople() {
-  $('people').textContent = '登録：' + (people.map(p => p.name).join('、') || 'なし');
+  $('people').textContent = '登録：' + (people.map(p => `${p.name}（お手本${p.samples.length}個）`).join('、') || 'なし');
+  const selected = $('answer').value;
+  $('answer').replaceChildren(
+    ...people.map(p => new Option(p.name + ' さん', p.name)),
+    new Option('登録してない人', ''));
+  if (people.some(p => p.name === selected)) $('answer').value = selected;
+  $('learn').disabled = !people.length;
 }
 
 function setLock(state, text) {
@@ -98,6 +117,7 @@ function setLock(state, text) {
 }
 
 function reset(message) {
+  current = null;
   last = ''; streak = 0;
   setLock('', '🔒 ロック中');
   $('why').textContent = message;
@@ -134,11 +154,29 @@ $('register').onclick = () => {
 };
 
 $('clear').onclick = () => {
-  people = []; pending = null;
+  people = []; pending = null; strangers = [];
+  $('learned').textContent = '';
   $('register').disabled = !$('video').srcObject;
   showPeople();
   reset('登録を全部消しました。');
 };
+
+$('learn').onclick = () => {
+  if (!current || pending) { $('learned').textContent = '顔を1人だけ映してから押してね。'; return; }
+  const name = $('answer').value;
+  const person = people.find(p => p.name === name);
+  const list = person ? person.samples : strangers;
+  const before = person ? Math.min(...person.samples.map(s => faceapi.euclideanDistance(s, current))) : null;
+  list.push(current);
+  // 多くなりすぎたら古いお手本から消す（最初の登録分は残す）
+  if (list.length > MAX_SAMPLES) list.splice(person ? SAMPLES : 0, 1);
+  $('learned').textContent = person
+    ? `${name} さんのお手本を追加しました。この顔との距離：${before.toFixed(2)} → 0.00`
+    : '「登録してない人」の顔として覚えました。';
+  last = ''; streak = 0;
+  showPeople();
+};
+showPeople();
 
 async function loop() {
   try {
@@ -165,6 +203,7 @@ async function loop() {
 }
 
 function handle(d) {
+  current = d;
   d.forEach((v, i) => {
     const a = Math.min(Math.abs(v) * 4, 1);
     cells[i].style.background = v >= 0 ? `rgba(56,189,248,${a})` : `rgba(248,113,113,${a})`;
@@ -191,7 +230,8 @@ function handle(d) {
     dist: Math.min(...p.samples.map(s => faceapi.euclideanDistance(s, d)))
   })).sort((a, b) => a.dist - b.dist);
 
-  const best = ranked[0], t = Number($('th').value), ok = best.dist < t;
+  const best = ranked[0], t = Number($('th').value), strangerDist = Math.min(...strangers.map(s => faceapi.euclideanDistance(s, d))),
+    ok = best.dist < t && best.dist < strangerDist;
   const key = ok ? best.name : '?';
   streak = key === last ? streak + 1 : 1;
   last = key;
@@ -205,6 +245,10 @@ function handle(d) {
       `・境目の ${line} より ${gap} 小さい（＝十分似ている）\n` +
       (ranked[1] ? `・登録した人の中で一番近い（2番目は「${ranked[1].name}」で ${ranked[1].dist.toFixed(2)}）\n` : '') +
       (t - best.dist < 0.05 ? '※ただし境目ギリギリです。' : '');
+  } else if (best.dist < t) {
+    why = `⛔ 拒否した理由\n` +
+      `・「${best.name}」との距離は ${dist} で境目より小さい\n` +
+      `・でも「登録してない人」として覚えた顔のほうが近い（距離 ${strangerDist.toFixed(2)}）`;
   } else {
     why = `⛔ 拒否した理由\n` +
       `・一番近い「${best.name}」でも距離は ${dist}\n` +
